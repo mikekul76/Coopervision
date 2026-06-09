@@ -1,0 +1,1297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>CooperVision · MCE → MCE+ Investment Case</title>
+<style>
+  :root {
+    --navy:   #032D60;
+    --blue:   #0176D3;
+    --ltblue: #D4E9FB;
+    --teal:   #06A59B;
+    --green:  #2E844E;
+    --amber:  #FFB75D;
+    --red:    #C23834;
+    --white:  #FFFFFF;
+    --lgray:  #F3F3F3;
+    --dgray:  #444444;
+    --mgray:  #888888;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+    background: #0a0a0a;
+    width: 100vw; height: 100vh;
+    overflow: hidden;
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  /* ── Deck container ───────────────────────────────── */
+  #deck {
+    position: relative;
+    width: min(100vw, calc(100vh * 16/9));
+    height: min(100vh, calc(100vw * 9/16));
+    overflow: hidden;
+  }
+
+  /* ── Slides ───────────────────────────────────────── */
+  .slide {
+    position: absolute; inset: 0;
+    width: 100%; height: 100%;
+    opacity: 0;
+    transform: translateX(60px);
+    transition: opacity .45s ease, transform .45s ease;
+    pointer-events: none;
+    overflow: hidden;
+  }
+  .slide.active {
+    opacity: 1; transform: translateX(0);
+    pointer-events: all;
+  }
+  .slide.exit-left {
+    opacity: 0; transform: translateX(-60px);
+    pointer-events: none;
+  }
+
+  /* ── Nav controls ─────────────────────────────────── */
+  #nav {
+    position: fixed; bottom: 2vh; left: 50%;
+    transform: translateX(-50%);
+    display: flex; align-items: center; gap: 16px;
+    background: rgba(0,0,0,.65);
+    padding: 8px 20px; border-radius: 40px;
+    backdrop-filter: blur(6px);
+    z-index: 999;
+  }
+  #nav button {
+    background: none; border: none; cursor: pointer;
+    color: #fff; font-size: 22px; line-height: 1;
+    padding: 4px 8px; border-radius: 8px;
+    transition: background .2s;
+  }
+  #nav button:hover { background: rgba(255,255,255,.15); }
+  #nav button:disabled { opacity: .25; cursor: default; }
+  #slide-counter {
+    color: #ccc; font-size: 13px; min-width: 56px; text-align: center;
+    letter-spacing: .5px;
+  }
+  #progress {
+    position: fixed; top: 0; left: 0; height: 3px;
+    background: var(--teal);
+    transition: width .4s ease;
+    z-index: 1000;
+  }
+
+  /* ── Shared layout helpers ────────────────────────── */
+  .slide-inner { width: 100%; height: 100%; position: relative; }
+
+  .header-bar {
+    position: absolute; top: 0; left: 0; right: 0;
+    height: 13.3%;
+    background: var(--navy);
+    display: flex; align-items: center;
+    padding-left: 3.5%;
+  }
+  .header-bar h2 {
+    color: #fff;
+    font-size: clamp(13px, 2.2vw, 26px);
+    font-weight: 700; letter-spacing: -.2px;
+  }
+  .accent-bar-left {
+    position: absolute; top: 0; left: 0;
+    width: .5%; height: 100%;
+  }
+  .content-area {
+    position: absolute; top: 13.3%; left: 0; right: 0; bottom: 0;
+    padding: 1.5% 2.5%;
+    overflow: hidden;
+  }
+
+  /* ═══════════════════════════════════════════════════
+     SLIDE 1 – TITLE
+  ═══════════════════════════════════════════════════ */
+  #s1 { background: var(--navy); }
+  #s1 .left-bar {
+    position: absolute; left: 0; top: 0; bottom: 0;
+    width: .6%; background: var(--teal);
+  }
+  #s1 .title-content {
+    position: absolute; left: 5%; top: 18%; right: 10%;
+  }
+  #s1 .eyebrow {
+    color: var(--ltblue);
+    font-size: clamp(10px, 1.5vw, 18px);
+    font-weight: 400; margin-bottom: 1%;
+    letter-spacing: 1px; text-transform: uppercase;
+  }
+  #s1 .main-title {
+    color: #fff;
+    font-size: clamp(26px, 6vw, 72px);
+    font-weight: 800; line-height: 1.05;
+    letter-spacing: -1px; margin-bottom: 2%;
+  }
+  #s1 .subtitle {
+    color: var(--amber);
+    font-size: clamp(12px, 2vw, 24px);
+    font-weight: 600; margin-bottom: 3%;
+  }
+  #s1 .divider {
+    width: 45%; height: 2px;
+    background: var(--blue); margin-bottom: 2%;
+  }
+  #s1 .tagline {
+    color: #aac8e8;
+    font-size: clamp(10px, 1.3vw, 15px);
+    margin-bottom: 4%;
+  }
+  #s1 .meta {
+    color: #6690aa;
+    font-size: clamp(9px, 1.1vw, 13px);
+    line-height: 1.8;
+  }
+  #s1 .orbs {
+    position: absolute; right: 4%; top: 10%;
+    display: flex; flex-direction: column; gap: 2vh;
+    align-items: flex-end;
+  }
+  #s1 .orb-row { display: flex; gap: 1.2vw; }
+  #s1 .orb {
+    border-radius: 50%;
+    background: var(--blue);
+    opacity: .35;
+  }
+
+  /* ═══════════════════════════════════════════════════
+     SLIDE 2 – AGENDA
+  ═══════════════════════════════════════════════════ */
+  .agenda-row {
+    display: flex; align-items: center;
+    padding: .6% 1.2%;
+    border-radius: 6px;
+    margin-bottom: .5%;
+    gap: 2%;
+  }
+  .agenda-num {
+    font-size: clamp(14px, 2.2vw, 26px);
+    font-weight: 800; color: var(--blue);
+    min-width: 4%;
+  }
+  .agenda-title {
+    font-size: clamp(10px, 1.4vw, 16px);
+    font-weight: 700; color: var(--navy);
+    flex: 1;
+  }
+  .agenda-desc {
+    font-size: clamp(9px, 1.1vw, 13px);
+    color: var(--dgray);
+    flex: 1.5;
+  }
+
+  /* ═══════════════════════════════════════════════════
+     SLIDE 3 – CURRENT MCE
+  ═══════════════════════════════════════════════════ */
+  .data-table { width: 100%; border-collapse: collapse; }
+  .data-table th {
+    background: var(--navy); color: #fff;
+    padding: .4% .8%;
+    font-size: clamp(8px, 1vw, 12px);
+    text-align: left;
+    font-weight: 700;
+  }
+  .data-table th.right, .data-table td.right { text-align: right; }
+  .data-table td {
+    padding: .35% .8%;
+    font-size: clamp(7.5px, .95vw, 11px);
+    color: var(--dgray);
+    border-bottom: 1px solid #eee;
+  }
+  .data-table tr:nth-child(even) td { background: var(--lgray); }
+  .data-table tr:hover td { background: #e8f0fb; }
+  .data-table .total-row td {
+    background: var(--navy) !important;
+    color: #fff; font-weight: 700;
+    font-size: clamp(8.5px, 1.1vw, 13px);
+  }
+
+  /* ═══════════════════════════════════════════════════
+     SLIDE 4 – PROPOSAL
+  ═══════════════════════════════════════════════════ */
+  .proposal-grid {
+    display: grid;
+    grid-template-columns: 1fr 60px 1fr;
+    gap: 0 1%;
+    height: 100%;
+    align-items: start;
+  }
+  .remove-panel, .add-panel { display: flex; flex-direction: column; }
+  .panel-header {
+    padding: .5% 1%;
+    font-size: clamp(9px, 1.2vw, 14px);
+    font-weight: 700; color: #fff;
+    border-radius: 6px 6px 0 0;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .panel-body { flex: 1; }
+  .panel-row {
+    display: flex; justify-content: space-between;
+    align-items: center;
+    padding: .4% .8%;
+    font-size: clamp(8px, 1vw, 12px);
+  }
+  .panel-row:nth-child(odd) { background: #fef2f2; }
+  .panel-row:nth-child(even) { background: #fff; }
+  .add-panel .panel-row:nth-child(odd) { background: #edf9f1; }
+  .add-panel .panel-row:nth-child(even) { background: #fff; }
+  .panel-row .val { font-weight: 700; }
+  .val-red   { color: var(--red); }
+  .val-green { color: var(--green); }
+  .arrow-col {
+    display: flex; align-items: center; justify-content: center;
+    padding-top: 12%;
+  }
+  .arrow-col span {
+    font-size: clamp(20px, 4vw, 48px);
+    color: var(--blue);
+  }
+  .summary-strip {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 1%;
+    margin-top: 1%;
+  }
+  .summary-card {
+    background: var(--lgray);
+    border-radius: 6px;
+    padding: .6% .5%;
+    text-align: center;
+    border-top: 4px solid;
+    display: flex; flex-direction: column;
+    align-items: center;
+  }
+  .summary-card .s-label {
+    font-size: clamp(7px, .85vw, 10px);
+    color: var(--dgray); margin-bottom: 2px;
+  }
+  .summary-card .s-value {
+    font-size: clamp(10px, 1.6vw, 20px);
+    font-weight: 800;
+  }
+
+  /* ═══════════════════════════════════════════════════
+     SLIDE 5 – NET INVESTMENT
+  ═══════════════════════════════════════════════════ */
+  .waterfall-wrap {
+    display: flex; gap: 2%; align-items: flex-end;
+    height: 72%;
+  }
+  .wf-bars {
+    display: flex; gap: 2%; align-items: flex-end;
+    flex: 1; height: 100%;
+  }
+  .wf-bar-col {
+    flex: 1; display: flex; flex-direction: column;
+    align-items: center; justify-content: flex-end;
+    height: 100%;
+  }
+  .wf-val-label {
+    font-size: clamp(8px, 1.1vw, 13px);
+    font-weight: 700; margin-bottom: 3px;
+    text-align: center;
+  }
+  .wf-spacer { flex: 1; }
+  .wf-bar {
+    width: 100%; border-radius: 4px 4px 0 0;
+    transition: height .8s cubic-bezier(.25,.8,.25,1);
+  }
+  .wf-label {
+    margin-top: 6px;
+    font-size: clamp(7px, .9vw, 11px);
+    text-align: center; color: var(--dgray);
+    line-height: 1.3;
+  }
+  .wf-baseline {
+    height: 3px; background: var(--dgray);
+    width: 100%; margin-top: 2px;
+  }
+  .delta-callout {
+    width: 24%;
+    background: #fff8e8;
+    border-radius: 10px;
+    border-top: 6px solid var(--amber);
+    padding: 4% 3%;
+    text-align: center;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    gap: 4px;
+    align-self: center;
+  }
+  .delta-callout .dc-label {
+    font-size: clamp(8px, 1vw, 12px);
+    font-weight: 700; color: var(--amber);
+    letter-spacing: 1px; text-transform: uppercase;
+  }
+  .delta-callout .dc-value {
+    font-size: clamp(18px, 3.5vw, 44px);
+    font-weight: 800; color: var(--navy);
+    line-height: 1;
+  }
+  .delta-callout .dc-sub {
+    font-size: clamp(8px, 1vw, 12px);
+    color: var(--dgray);
+  }
+  .delta-callout .dc-mo {
+    font-size: clamp(10px, 1.3vw, 15px);
+    font-weight: 700; color: var(--blue);
+  }
+  .delta-callout .dc-pct {
+    font-size: clamp(8px, 1vw, 12px);
+    color: var(--mgray); font-style: italic;
+  }
+  .wf-bottom-note {
+    margin-top: 2%;
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 1%;
+  }
+  .wf-note-card {
+    background: var(--lgray); border-radius: 6px;
+    padding: .5% 1%; text-align: center;
+    border-top: 3px solid;
+  }
+  .wf-note-card .wn-label {
+    font-size: clamp(7px, .8vw, 10px); color: var(--mgray);
+  }
+  .wf-note-card .wn-val {
+    font-size: clamp(9px, 1.3vw, 16px); font-weight: 700;
+  }
+
+  /* ═══════════════════════════════════════════════════
+     SLIDE 6 – CAPABILITIES
+  ═══════════════════════════════════════════════════ */
+  .caps-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: repeat(3, 1fr);
+    gap: 1.2%;
+    height: 100%;
+  }
+  .cap-card {
+    background: var(--lgray);
+    border-radius: 8px;
+    padding: 2% 2.5%;
+    display: flex; gap: 3%;
+    border-left: 5px solid var(--teal);
+    transition: transform .2s, box-shadow .2s;
+    overflow: hidden;
+  }
+  .cap-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(0,0,0,.12);
+  }
+  .cap-icon {
+    font-size: clamp(16px, 2.5vw, 30px);
+    flex-shrink: 0; line-height: 1;
+    padding-top: 1%;
+  }
+  .cap-text {}
+  .cap-title {
+    font-size: clamp(9px, 1.2vw, 14px);
+    font-weight: 700; color: var(--navy);
+    margin-bottom: 2px;
+  }
+  .cap-body {
+    font-size: clamp(7.5px, .95vw, 11px);
+    color: var(--dgray); line-height: 1.45;
+  }
+
+  /* ═══════════════════════════════════════════════════
+     SLIDE 7 – AGENTIC STACK
+  ═══════════════════════════════════════════════════ */
+  #s7 { background: #041C3C; }
+  #s7 .header-bar { background: rgba(0,0,0,.4); }
+  .stack-tiers {
+    display: flex; flex-direction: column;
+    height: 100%; gap: 1.5%;
+    padding: 1%;
+  }
+  .stack-tier {
+    flex: 1;
+    border-radius: 8px;
+    overflow: hidden;
+    display: flex; flex-direction: column;
+  }
+  .tier-header {
+    padding: .5% 1.5%;
+    font-size: clamp(8px, 1.1vw, 13px);
+    font-weight: 800; letter-spacing: 1px;
+    color: #041C3C;
+    flex-shrink: 0;
+  }
+  .tier-body {
+    background: rgba(8,42,84,.8);
+    flex: 1; display: flex;
+    padding: .8% 1%;
+    gap: 1%;
+  }
+  .tier-item {
+    flex: 1; border-radius: 6px;
+    background: rgba(12,54,104,.9);
+    padding: .8% 1%;
+    display: flex; align-items: center;
+    font-size: clamp(7px, .95vw, 11px);
+    color: #d4e9fb; line-height: 1.3;
+  }
+  .tier-item::before {
+    content: '▸'; margin-right: 6px;
+    flex-shrink: 0;
+  }
+  .stack-connector {
+    text-align: center;
+    font-size: clamp(7px, .9vw, 10px);
+    color: #669ac8; font-style: italic;
+    padding: .1% 0;
+    flex-shrink: 0;
+  }
+  .stack-footer {
+    background: rgba(1,79,150,.7);
+    border-radius: 6px;
+    padding: .6% 1.5%;
+    font-size: clamp(8px, 1vw, 12px);
+    color: #fff; font-style: italic;
+    text-align: center;
+    flex-shrink: 0;
+    margin-top: .5%;
+  }
+
+  /* ═══════════════════════════════════════════════════
+     SLIDE 8 – TIME RECLAIMED
+  ═══════════════════════════════════════════════════ */
+  .time-grid {
+    display: grid;
+    grid-template-columns: 1fr 50px 1fr;
+    gap: 0 .5%;
+    height: 93%;
+  }
+  .time-col { display: flex; flex-direction: column; }
+  .time-header {
+    padding: .45% 1%;
+    color: #fff; font-size: clamp(8px, 1.1vw, 13px);
+    font-weight: 700; border-radius: 5px 5px 0 0;
+    flex-shrink: 0;
+  }
+  .time-row {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    padding: .3% .8%;
+    gap: 4px;
+    flex-shrink: 0;
+  }
+  .time-row:nth-child(odd) { background: #fef2f2; }
+  .time-row:nth-child(even) { background: #fff; }
+  .after-col .time-row:nth-child(odd)  { background: #edf9f1; }
+  .after-col .time-row:nth-child(even) { background: #fff; }
+  .time-task {
+    font-size: clamp(7px, .9vw, 11px);
+    color: var(--dgray); line-height: 1.2;
+  }
+  .time-note {
+    font-size: clamp(6px, .75vw, 9px);
+    color: var(--mgray); font-style: italic;
+  }
+  .time-hours {
+    font-size: clamp(8px, 1vw, 12px);
+    font-weight: 700; white-space: nowrap;
+    text-align: right;
+  }
+  .time-total-row {
+    padding: .5% 1%;
+    color: #fff; font-size: clamp(8px, 1.1vw, 13px);
+    font-weight: 700;
+    display: flex; justify-content: space-between;
+    align-items: center;
+    flex-shrink: 0;
+  }
+  .time-arrow {
+    display: flex; align-items: center; justify-content: center;
+  }
+  .time-arrow span {
+    font-size: clamp(18px, 3.5vw, 42px);
+    color: var(--blue);
+  }
+  .time-footer {
+    position: absolute; bottom: 0; left: 0; right: 0;
+    background: var(--lgray);
+    padding: .5% 2%;
+    font-size: clamp(8px, 1vw, 11px);
+    font-weight: 700; color: var(--navy);
+    text-align: center; font-style: italic;
+  }
+
+  /* ═══════════════════════════════════════════════════
+     SLIDE 9 – ROI
+  ═══════════════════════════════════════════════════ */
+  .kpi-row {
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    gap: 1.2%; margin-bottom: 1.5%;
+  }
+  .kpi-card {
+    background: var(--lgray); border-radius: 8px;
+    padding: 3% 2%; text-align: center;
+    border-top: 5px solid;
+  }
+  .kpi-card .kv {
+    font-size: clamp(14px, 2.8vw, 34px);
+    font-weight: 800; line-height: 1;
+    margin-bottom: 4px;
+  }
+  .kpi-card .kl {
+    font-size: clamp(7px, .9vw, 11px);
+    color: var(--dgray);
+  }
+  .value-drivers { display: flex; flex-direction: column; gap: .5%; }
+  .vd-row {
+    display: grid;
+    grid-template-columns: 18% 1fr 10%;
+    align-items: center;
+    padding: .5% 1%;
+    border-radius: 5px;
+    gap: 1%;
+  }
+  .vd-row:nth-child(odd)  { background: var(--lgray); }
+  .vd-row:nth-child(even) { background: #fff; }
+  .vd-driver {
+    font-size: clamp(8px, 1.05vw, 12px);
+    font-weight: 700; color: var(--navy);
+    border-left: 4px solid var(--green);
+    padding-left: 6px;
+  }
+  .vd-detail {
+    font-size: clamp(7.5px, .95vw, 11px);
+    color: var(--dgray);
+  }
+  .vd-impact {
+    font-size: clamp(7.5px, .9vw, 11px);
+    font-weight: 700; color: var(--green);
+    text-align: center;
+    background: #edf9f1;
+    border-radius: 4px; padding: 2px 4px;
+  }
+  .roi-footnote {
+    position: absolute; bottom: .3%; left: 2%; right: 2%;
+    font-size: clamp(6px, .75vw, 9px);
+    color: var(--mgray); font-style: italic;
+  }
+
+  /* ═══════════════════════════════════════════════════
+     SLIDE 10 – SUMMARY
+  ═══════════════════════════════════════════════════ */
+  #s10 { background: var(--navy); }
+  #s10 .left-bar {
+    position: absolute; left: 0; top: 0; bottom: 0;
+    width: .6%; background: var(--teal);
+  }
+  .summary-cols {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    gap: 1.5%;
+    height: 83%;
+  }
+  .sum-col {
+    background: rgba(6,34,79,.9);
+    border-radius: 8px; overflow: hidden;
+    display: flex; flex-direction: column;
+  }
+  .sum-col-header {
+    padding: 3% 4%;
+    font-size: clamp(10px, 1.5vw, 18px);
+    font-weight: 700; color: #041C3C;
+    flex-shrink: 0;
+  }
+  .sum-col-body {
+    padding: 3% 4%; flex: 1;
+    display: flex; flex-direction: column; gap: 5%;
+  }
+  .sum-item {
+    display: flex; align-items: flex-start; gap: 6px;
+    font-size: clamp(8px, 1.05vw, 12px);
+    color: #d4e9fb; line-height: 1.35;
+  }
+  .sum-item::before { content: '•'; flex-shrink: 0; margin-top: 1px; }
+  .cta-bar {
+    background: rgba(1,79,150,.8);
+    border-radius: 6px;
+    padding: 1.2% 2%;
+    font-size: clamp(9px, 1.1vw, 13px);
+    font-weight: 700; color: #fff;
+    text-align: center;
+    margin-top: 1.5%;
+    line-height: 1.4;
+  }
+  #s10 .title-row {
+    display: flex; align-items: baseline;
+    gap: 1%;
+    margin-bottom: 1.5%;
+    margin-left: 1%;
+  }
+  #s10 .title-row h2 {
+    color: #fff;
+    font-size: clamp(14px, 2.5vw, 30px);
+    font-weight: 700;
+  }
+  #s10 .title-row .sub {
+    color: var(--teal);
+    font-size: clamp(10px, 1.3vw, 15px);
+  }
+  #s10 .title-divider {
+    height: 2px; background: var(--teal);
+    margin: 0 1% 1.5% 1%;
+  }
+  #s10 .content-area { top: 0; padding-top: 4%; }
+</style>
+</head>
+<body>
+
+<div id="progress"></div>
+
+<div id="deck">
+
+  <!-- ═══════════════════════════════════════════════
+       SLIDE 1 – TITLE
+  ═══════════════════════════════════════════════ -->
+  <div class="slide active" id="s1">
+    <div class="slide-inner">
+      <div class="left-bar"></div>
+      <div class="title-content">
+        <div class="eyebrow">Marketing Cloud Engagement</div>
+        <div class="main-title">MCE → MCE+</div>
+        <div class="subtitle">The Agentic Marketing Investment Case</div>
+        <div class="divider"></div>
+        <div class="tagline">Net spend increase &nbsp;·&nbsp; New capabilities &nbsp;·&nbsp; Marketer time reclaimed</div>
+        <div class="meta">
+          Prepared for: CooperVision<br>
+          Salesforce &nbsp;|&nbsp; 2026
+        </div>
+      </div>
+      <div class="orbs">
+        <div class="orb-row">
+          <div class="orb" style="width:clamp(8px,2vw,24px);height:clamp(8px,2vw,24px)"></div>
+          <div class="orb" style="width:clamp(5px,1.2vw,15px);height:clamp(5px,1.2vw,15px);opacity:.2"></div>
+        </div>
+        <div class="orb-row">
+          <div class="orb" style="width:clamp(5px,1vw,13px);height:clamp(5px,1vw,13px);opacity:.15"></div>
+          <div class="orb" style="width:clamp(10px,2.5vw,30px);height:clamp(10px,2.5vw,30px);opacity:.25"></div>
+          <div class="orb" style="width:clamp(4px,.8vw,10px);height:clamp(4px,.8vw,10px);opacity:.2"></div>
+        </div>
+        <div class="orb-row">
+          <div class="orb" style="width:clamp(6px,1.4vw,17px);height:clamp(6px,1.4vw,17px);opacity:.18"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════
+       SLIDE 2 – AGENDA
+  ═══════════════════════════════════════════════ -->
+  <div class="slide" id="s2">
+    <div class="slide-inner" style="background:#fff">
+      <div class="accent-bar-left" style="background:var(--teal)"></div>
+      <div class="header-bar"><h2>What We'll Cover Today</h2></div>
+      <div class="content-area">
+        <div id="agenda-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════
+       SLIDE 3 – CURRENT MCE
+  ═══════════════════════════════════════════════ -->
+  <div class="slide" id="s3">
+    <div class="slide-inner" style="background:#fff">
+      <div class="accent-bar-left" style="background:var(--red)"></div>
+      <div class="header-bar"><h2>01 &nbsp;|&nbsp; Current MCE Investment Breakdown</h2></div>
+      <div class="content-area" style="padding-top:1%">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Line Item</th>
+              <th class="right">Qty</th>
+              <th class="right">Monthly (Disc.)</th>
+              <th class="right">Annual</th>
+            </tr>
+          </thead>
+          <tbody id="mce-tbody"></tbody>
+          <tfoot>
+            <tr class="total-row">
+              <td><strong>TOTAL</strong></td>
+              <td></td>
+              <td class="right"><strong>$20,467 /mo</strong></td>
+              <td class="right"><strong>$313,748.42</strong></td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════
+       SLIDE 4 – PROPOSAL
+  ═══════════════════════════════════════════════ -->
+  <div class="slide" id="s4">
+    <div class="slide-inner" style="background:#fff">
+      <div class="accent-bar-left" style="background:var(--green)"></div>
+      <div class="header-bar"><h2>02 &nbsp;|&nbsp; MCE+ Proposal — What Changes</h2></div>
+      <div class="content-area" style="display:flex;flex-direction:column">
+        <div class="proposal-grid" style="flex:1">
+          <div class="remove-panel">
+            <div class="panel-header" style="background:var(--red)">✕ &nbsp;REMOVED FROM BUNDLE</div>
+            <div class="panel-body">
+              <div class="panel-row">
+                <span>MCE – Enterprise Edition</span>
+                <span class="val val-red">–$120,960/yr</span>
+              </div>
+              <div class="panel-row" style="font-style:italic;font-size:clamp(7px,.85vw,10px);color:var(--mgray);background:#fff8f8">
+                Replaced entirely by MCE Enterprise+ — same function, far greater capability
+              </div>
+            </div>
+            <div style="background:var(--red);padding:.4% 1%;color:#fff;font-size:clamp(8px,1vw,12px);font-weight:700;display:flex;justify-content:space-between">
+              <span>Removals subtotal</span><span>–$120,960/yr</span>
+            </div>
+          </div>
+          <div class="arrow-col"><span>→</span></div>
+          <div class="add-panel">
+            <div class="panel-header" style="background:var(--green)">✓ &nbsp;ADDED TO BUNDLE</div>
+            <div class="panel-body">
+              <div class="panel-row"><span>MCE Enterprise +</span><span class="val val-green">+$234,000/yr</span></div>
+              <div class="panel-row"><span>Data Cloud Enterprise Profiles (120K)</span><span class="val val-green">+$15,840/yr</span></div>
+              <div class="panel-row"><span>Salesforce Message Credits (1M)</span><span class="val val-green">+$2,400/yr</span></div>
+            </div>
+            <div style="background:var(--green);padding:.4% 1%;color:#fff;font-size:clamp(8px,1vw,12px);font-weight:700;display:flex;justify-content:space-between">
+              <span>Additions subtotal</span><span>+$252,240/yr</span>
+            </div>
+          </div>
+        </div>
+        <div class="summary-strip">
+          <div class="summary-card" style="border-color:var(--navy)">
+            <div class="s-label">Existing Spend</div>
+            <div class="s-value" style="color:var(--navy)">$313,748</div>
+          </div>
+          <div class="summary-card" style="border-color:var(--red)">
+            <div class="s-label">Remove MCE SKU</div>
+            <div class="s-value" style="color:var(--red)">–$120,960</div>
+          </div>
+          <div class="summary-card" style="border-color:var(--green)">
+            <div class="s-label">Add MCE+, DC, Msg</div>
+            <div class="s-value" style="color:var(--green)">+$252,240</div>
+          </div>
+          <div class="summary-card" style="border-color:var(--blue)">
+            <div class="s-label">New Annual Spend</div>
+            <div class="s-value" style="color:var(--blue)">$445,028</div>
+          </div>
+          <div class="summary-card" style="border-color:var(--amber)">
+            <div class="s-label">Net Increase</div>
+            <div class="s-value" style="color:var(--amber)">+$131,280</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════
+       SLIDE 5 – NET INVESTMENT
+  ═══════════════════════════════════════════════ -->
+  <div class="slide" id="s5">
+    <div class="slide-inner" style="background:#fff">
+      <div class="accent-bar-left" style="background:var(--amber)"></div>
+      <div class="header-bar"><h2>03 &nbsp;|&nbsp; Net Investment Summary</h2></div>
+      <div class="content-area" style="display:flex;flex-direction:column">
+        <div class="waterfall-wrap">
+          <div class="wf-bars" id="wf-bars"></div>
+          <div class="delta-callout">
+            <div class="dc-label">Net Increase</div>
+            <div class="dc-value">$131,280</div>
+            <div class="dc-sub">per year</div>
+            <hr style="width:70%;border:none;border-top:2px solid var(--blue);margin:4px 0">
+            <div class="dc-mo">$10,940 / month</div>
+            <div class="dc-pct">+41.8% over current spend</div>
+          </div>
+        </div>
+        <div class="wf-baseline" style="margin-right:26%"></div>
+        <div class="wf-bottom-note">
+          <div class="wf-note-card" style="border-color:var(--navy)">
+            <div class="wn-label">Today</div>
+            <div class="wn-val" style="color:var(--navy)">$313,748</div>
+          </div>
+          <div class="wf-note-card" style="border-color:var(--red)">
+            <div class="wn-label">After removing MCE SKU</div>
+            <div class="wn-val" style="color:var(--red)">$192,788</div>
+          </div>
+          <div class="wf-note-card" style="border-color:var(--green)">
+            <div class="wn-label">After adding MCE+ bundle</div>
+            <div class="wn-val" style="color:var(--green)">$445,028</div>
+          </div>
+          <div class="wf-note-card" style="border-color:var(--amber)">
+            <div class="wn-label">Net delta</div>
+            <div class="wn-val" style="color:var(--amber)">+$131,280</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════
+       SLIDE 6 – CAPABILITIES
+  ═══════════════════════════════════════════════ -->
+  <div class="slide" id="s6">
+    <div class="slide-inner" style="background:#fff">
+      <div class="accent-bar-left" style="background:var(--teal)"></div>
+      <div class="header-bar"><h2>04 &nbsp;|&nbsp; New Capabilities Unlocked by MCE+</h2></div>
+      <div class="content-area">
+        <div class="caps-grid" id="caps-grid"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════
+       SLIDE 7 – AGENTIC STACK
+  ═══════════════════════════════════════════════ -->
+  <div class="slide" id="s7">
+    <div class="slide-inner">
+      <div class="header-bar" style="background:rgba(0,0,0,.4)">
+        <h2 style="color:#fff">05 &nbsp;|&nbsp; The Agentic Marketing Stack</h2>
+      </div>
+      <div class="content-area" style="display:flex;flex-direction:column;gap:0">
+        <div class="stack-tiers" id="stack-tiers"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════
+       SLIDE 8 – TIME RECLAIMED
+  ═══════════════════════════════════════════════ -->
+  <div class="slide" id="s8">
+    <div class="slide-inner" style="background:#fff">
+      <div class="accent-bar-left" style="background:var(--amber)"></div>
+      <div class="header-bar"><h2>06 &nbsp;|&nbsp; Marketer Time Reclaimed</h2></div>
+      <div class="content-area" style="padding-bottom:5%">
+        <div class="time-grid">
+          <div class="time-col" id="time-before"></div>
+          <div class="time-arrow"><span>→</span></div>
+          <div class="time-col after-col" id="time-after"></div>
+        </div>
+        <div class="time-footer">
+          Estimated 30–45 hrs/week reclaimed per marketer — freeing your team to focus on strategy,
+          creative, and high-value customer initiatives rather than operational tasks.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════
+       SLIDE 9 – ROI
+  ═══════════════════════════════════════════════ -->
+  <div class="slide" id="s9">
+    <div class="slide-inner" style="background:#fff">
+      <div class="accent-bar-left" style="background:var(--green)"></div>
+      <div class="header-bar"><h2>07 &nbsp;|&nbsp; ROI &amp; Value Summary</h2></div>
+      <div class="content-area" style="padding-bottom:2.5%">
+        <div class="kpi-row" id="kpi-row"></div>
+        <div style="font-size:clamp(10px,1.4vw,16px);font-weight:700;color:var(--navy);margin-bottom:.5%">
+          Where the Value Comes From
+        </div>
+        <div style="height:2px;background:var(--blue);margin-bottom:.8%"></div>
+        <div class="value-drivers" id="value-drivers"></div>
+        <div class="roi-footnote">
+          * Based on industry benchmarks; actual results depend on team size, use-case activation, and program maturity.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════
+       SLIDE 10 – SUMMARY
+  ═══════════════════════════════════════════════ -->
+  <div class="slide" id="s10">
+    <div class="slide-inner">
+      <div class="left-bar"></div>
+      <div class="content-area">
+        <div class="title-row">
+          <h2>Summary &amp; Recommendation</h2>
+        </div>
+        <div class="title-divider"></div>
+        <div class="summary-cols" id="sum-cols"></div>
+        <div class="cta-bar">
+          Recommendation: Proceed with MCE+ upgrade. The agentic stack investment delivers measurable
+          labor savings and revenue lift that outpaces the $131K annual cost increase.
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /deck -->
+
+<!-- Nav -->
+<div id="nav">
+  <button id="btn-prev" onclick="navigate(-1)" disabled>&#8592;</button>
+  <span id="slide-counter">1 / 10</span>
+  <button id="btn-next" onclick="navigate(1)">&#8594;</button>
+</div>
+
+<script>
+// ── DATA ──────────────────────────────────────────────────────────────────────
+
+const mceRows = [
+  ["Premier Success",                              "1",       "$4,437.80",    "$53,253.63"],
+  ["Marketing Cloud Intelligence",                 "1",       "$3,412.55",    "$40,950.60"],
+  ["Private Domain",                               "11",      "$105.00",      "$13,860.00"],
+  ["Sender Authentication Package",                "3",       "$21.87",       "$787.32"],
+  ["Private IP / Dedicated IP",                    "2",       "$13.13",       "$315.12"],
+  ["Contacts",                                     "130",     "$6.14",        "$9,578.40"],
+  ["Additional Business Units",                    "6",       "$462.00",      "$33,264.00"],
+  ["Additional Users (per year)",                  "1",       "$50.00",       "$600.00"],
+  ["MCE – Enterprise Edition",                     "1",       "$10,080.00",   "$120,960.00"],
+  ["Super Messages – excl. SMS/MMS (1K)",          "9",       "$0.08",        "$9.15"],
+  ["Marketing Cloud Advertising Professional",     "1",       "$1,417.50",    "$17,010.00"],
+  ["MC Advertising Professional Contacts (1K)",    "130",     "$1.23",        "$1,915.70"],
+  ["SSL Certificate – LP",                         "16",      "$22.00",       "$4,224.00"],
+  ["WhatsApp Business Messaging (1K)",             "20,700",  "$0.03",        "$6,520.50"],
+  ["Additional Automations (+50K/year)",           "2",       "$437.50",      "$10,500.00"],
+];
+
+const agendaItems = [
+  ["01","Current MCE Investment Breakdown",     "Where your spend is today"],
+  ["02","MCE+ Proposal & Cost Delta",           "What changes and what it costs"],
+  ["03","Net Investment Summary",               "$131,280/year — where does it go?"],
+  ["04","New Capabilities Unlocked",            "What MCE+ adds to your stack"],
+  ["05","The Agentic Marketing Stack",          "How AI agents transform operations"],
+  ["06","Marketer Time Reclaimed",              "Efficiency gains that justify the investment"],
+  ["07","ROI & Value Summary",                  "The business case in numbers"],
+];
+
+const caps = [
+  ["🤖","Einstein AI & Generative Content",
+   "Auto-generate email copy, subject lines, and SMS with on-brand GenAI. Einstein selects optimal send times and predicts engagement per contact."],
+  ["🌐","Unified Data Cloud Profiles",
+   "120K real-time unified profiles connect every touchpoint — web, email, commerce, service — into one actionable customer record. No more siloed data."],
+  ["⚡","Advanced Journey Orchestration",
+   "Unlimited automation paths with branching AI-driven decisioning. Journeys adapt in real time based on behavioral signals, not static rules."],
+  ["📊","Real-Time Personalization",
+   "Serve 1:1 personalized content across email, mobile, and web simultaneously using Data Cloud signals rather than batch-segment logic."],
+  ["💬","Expanded Messaging Credits",
+   "1M Salesforce message credits included for cross-channel outreach. Existing WhatsApp capability continues alongside new channels."],
+  ["🔗","Deep CRM + Agentforce Integration",
+   "Native bidirectional sync with Sales Cloud, Service Cloud, and Agentforce agents — marketing triggers service actions and vice versa."],
+];
+
+const stackTiers = [
+  {title:"DATA LAYER",        color:"#06A59B",
+   items:["Data Cloud Unified Profiles (120K)","Real-time behavioral signals","CRM + Commerce + Service data","Third-party data ingestion"]},
+  {title:"INTELLIGENCE LAYER",color:"#0176D3",
+   items:["Einstein AI — Predictive Scoring","GenAI Content Generation","Next-Best-Action Engine","Agentforce Marketing Agent"]},
+  {title:"ACTIVATION LAYER",  color:"#FFB75D",
+   items:["MCE+ Journey Orchestration","Cross-channel send automation","Dynamic content assembly","Real-time segment activation"]},
+];
+
+const timeRows = [
+  ["Segment building & list management",  "8–12 hrs/wk",  "< 1 hr/wk",  "AI auto-segments from Data Cloud"],
+  ["Campaign copy & A/B testing",         "6–10 hrs/wk",  "1–2 hrs/wk", "GenAI drafts; marketer approves"],
+  ["Journey logic configuration",         "4–6 hrs/wk",   "1 hr/wk",    "Templates + AI branching"],
+  ["Send-time & channel optimization",    "3–5 hrs/wk",   "Automated",  "Einstein STO runs continuously"],
+  ["Reporting & performance analysis",    "5–8 hrs/wk",   "1–2 hrs/wk", "AI surfaces key insights"],
+  ["Data hygiene & profile reconciliation","4–6 hrs/wk",  "Automated",  "Data Cloud unified identity"],
+  ["Ad audience sync & management",       "3–4 hrs/wk",   "Automated",  "Real-time audience push"],
+];
+
+const kpis = [
+  {val:"$131,280",  label:"Annual net cost increase",         color:"#FFB75D"},
+  {val:"30–45 hrs", label:"Marketer hours reclaimed/week",    color:"#2E844E"},
+  {val:"~$150K+",   label:"Est. labor value reclaimed*",      color:"#0176D3"},
+  {val:">100%",     label:"Estimated year-1 value return",    color:"#06A59B"},
+];
+
+const vdRows = [
+  ["Labor Efficiency",
+   "30–45 hrs/wk reclaimed across your team at avg. ~$75/hr = $117K–$175K/yr in labor value.",
+   "High"],
+  ["Revenue Lift",
+   "Data Cloud 1:1 personalization typically drives 15–25% email revenue uplift — even 10% improvement generates significant incremental revenue.",
+   "Very High"],
+  ["Agency Savings",
+   "GenAI content generation reduces reliance on creative agencies for copy production by an estimated 30–50%.",
+   "Medium-High"],
+  ["Campaign Velocity",
+   "AI-automated build-out reduces campaign launch time from days to hours — enabling more campaigns and faster market response.",
+   "High"],
+  ["Deliverability Gains",
+   "Einstein STO + AI segmentation typically improves open rates 20–35%, reducing list churn and maximizing contact-level ROI.",
+   "High"],
+];
+
+const sumCols = [
+  {title:"The Investment", color:"#FFB75D", items:[
+    "Current spend: $313,748/yr","New spend: $445,028/yr","Net delta: +$131,280/yr",
+    "(+$10,940/month)","MCE Enterprise Edition replaced","by the far more capable MCE+","platform bundle.",
+  ]},
+  {title:"What You Gain", color:"#06A59B", items:[
+    "Data Cloud: 120K unified profiles","Einstein GenAI content creation",
+    "Agentforce Marketing Agent","Real-time 1:1 personalization",
+    "Advanced AI journey decisioning","1M Salesforce message credits",
+    "Deep CRM / Service integration","Cross-channel automation",
+  ]},
+  {title:"The Return", color:"#2E844E", items:[
+    "~30–45 hrs/wk time savings","$117K–$175K labor value freed",
+    "15–25% email revenue uplift","30–50% less agency copy spend",
+    "Campaign velocity: days → hours","20–35% open-rate improvement",
+    "Estimated ROI > 100% in year 1",
+  ]},
+];
+
+// ── RENDER FUNCTIONS ──────────────────────────────────────────────────────────
+
+function renderAgenda() {
+  const el = document.getElementById('agenda-list');
+  agendaItems.forEach(([num, title, desc], i) => {
+    const row = document.createElement('div');
+    row.className = 'agenda-row';
+    row.style.background = i % 2 === 0 ? 'var(--lgray)' : '#fff';
+    row.innerHTML = `
+      <div class="agenda-num">${num}</div>
+      <div class="agenda-title">${title}</div>
+      <div class="agenda-desc">${desc}</div>`;
+    el.appendChild(row);
+  });
+}
+
+function renderMCETable() {
+  const tbody = document.getElementById('mce-tbody');
+  mceRows.forEach(([item, qty, mo, yr]) => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${item}</td><td class="right">${qty}</td><td class="right">${mo}</td><td class="right">${yr}</td>`;
+    tbody.appendChild(tr);
+  });
+}
+
+function renderWaterfall() {
+  const bars = [
+    {label:"Existing\nSpend",    value:313748, color:"#032D60", displayPct:66},
+    {label:"Remove\nMCE SKU",    value:120960, color:"#C23834", displayPct:26, negative:true},
+    {label:"Add MCE+\n& Cloud",  value:252240, color:"#2E844E", displayPct:53},
+    {label:"New Annual\nSpend",  value:445028, color:"#0176D3", displayPct:93},
+  ];
+  const maxPct = 93;
+  const container = document.getElementById('wf-bars');
+  bars.forEach(({label, value, color, displayPct, negative}) => {
+    const col = document.createElement('div');
+    col.className = 'wf-bar-col';
+    const sign = negative ? '–' : (value === 313748 ? '' : '+');
+    const formatted = `${sign}$${Math.abs(value).toLocaleString()}`;
+    col.innerHTML = `
+      <div class="wf-val-label" style="color:${color}">${formatted}</div>
+      <div class="wf-spacer"></div>
+      <div class="wf-bar" style="background:${color};height:${displayPct}%;opacity:${negative ? 0.85 : 1}"></div>
+      <div class="wf-label">${label.replace('\n','<br>')}</div>`;
+    container.appendChild(col);
+  });
+}
+
+function renderCaps() {
+  const grid = document.getElementById('caps-grid');
+  caps.forEach(([icon, title, body]) => {
+    const card = document.createElement('div');
+    card.className = 'cap-card';
+    card.innerHTML = `
+      <div class="cap-icon">${icon}</div>
+      <div class="cap-text">
+        <div class="cap-title">${title}</div>
+        <div class="cap-body">${body}</div>
+      </div>`;
+    grid.appendChild(card);
+  });
+}
+
+function renderStack() {
+  const container = document.getElementById('stack-tiers');
+  container.style.cssText = 'display:flex;flex-direction:column;gap:1%;height:100%;padding:0';
+  stackTiers.forEach((tier, i) => {
+    if (i > 0) {
+      const conn = document.createElement('div');
+      conn.className = 'stack-connector';
+      conn.textContent = '↓  Signals & unified profiles flow upward  ↓';
+      container.appendChild(conn);
+    }
+    const div = document.createElement('div');
+    div.className = 'stack-tier';
+    div.innerHTML = `
+      <div class="tier-header" style="background:${tier.color}">${tier.title}</div>
+      <div class="tier-body">
+        ${tier.items.map(it => `<div class="tier-item" style="border-left:3px solid ${tier.color}">${it}</div>`).join('')}
+      </div>`;
+    container.appendChild(div);
+  });
+  const footer = document.createElement('div');
+  footer.className = 'stack-footer';
+  footer.textContent = 'Agents operate 24/7 — executing tasks, optimizing sends, generating content, and routing decisions that previously required manual marketer intervention.';
+  container.appendChild(footer);
+}
+
+function renderTime() {
+  const before = document.getElementById('time-before');
+  const after  = document.getElementById('time-after');
+
+  const bHeader = document.createElement('div');
+  bHeader.className = 'time-header';
+  bHeader.style.background = 'var(--red)';
+  bHeader.textContent = 'BEFORE — Manual Tasks';
+  before.appendChild(bHeader);
+
+  const aHeader = document.createElement('div');
+  aHeader.className = 'time-header';
+  aHeader.style.background = 'var(--green)';
+  aHeader.textContent = 'AFTER — With Agentic MCE+ Stack';
+  after.appendChild(aHeader);
+
+  timeRows.forEach(([task, timeBefore, timeAfter, note]) => {
+    const br = document.createElement('div');
+    br.className = 'time-row';
+    br.innerHTML = `<div class="time-task">${task}</div><div class="time-hours" style="color:var(--red)">${timeBefore}</div>`;
+    before.appendChild(br);
+
+    const ar = document.createElement('div');
+    ar.className = 'time-row';
+    ar.innerHTML = `
+      <div>
+        <div class="time-task">${task}</div>
+        <div class="time-note">${note}</div>
+      </div>
+      <div class="time-hours" style="color:var(--green)">${timeAfter}</div>`;
+    after.appendChild(ar);
+  });
+
+  const bt = document.createElement('div');
+  bt.className = 'time-total-row';
+  bt.style.background = 'var(--red)';
+  bt.innerHTML = '<span>Total</span><span>33–51 hrs/wk</span>';
+  before.appendChild(bt);
+
+  const at = document.createElement('div');
+  at.className = 'time-total-row';
+  at.style.background = 'var(--green)';
+  at.innerHTML = '<span>Total</span><span>4–6 hrs/wk</span>';
+  after.appendChild(at);
+}
+
+function renderROI() {
+  const kpiRow = document.getElementById('kpi-row');
+  kpis.forEach(({val, label, color}) => {
+    const card = document.createElement('div');
+    card.className = 'kpi-card';
+    card.style.borderColor = color;
+    card.innerHTML = `<div class="kv" style="color:${color}">${val}</div><div class="kl">${label}</div>`;
+    kpiRow.appendChild(card);
+  });
+
+  const vd = document.getElementById('value-drivers');
+  vdRows.forEach(([driver, detail, impact]) => {
+    const row = document.createElement('div');
+    row.className = 'vd-row';
+    row.innerHTML = `
+      <div class="vd-driver">${driver}</div>
+      <div class="vd-detail">${detail}</div>
+      <div class="vd-impact">${impact}</div>`;
+    vd.appendChild(row);
+  });
+}
+
+function renderSummary() {
+  const container = document.getElementById('sum-cols');
+  sumCols.forEach(({title, color, items}) => {
+    const col = document.createElement('div');
+    col.className = 'sum-col';
+    col.innerHTML = `
+      <div class="sum-col-header" style="background:${color}">${title}</div>
+      <div class="sum-col-body">
+        ${items.map(it => `<div class="sum-item">${it}</div>`).join('')}
+      </div>`;
+    container.appendChild(col);
+  });
+}
+
+// ── NAVIGATION ────────────────────────────────────────────────────────────────
+
+const slides = document.querySelectorAll('.slide');
+const total  = slides.length;
+let current  = 0;
+let animating = false;
+
+function navigate(dir) {
+  if (animating) return;
+  const next = current + dir;
+  if (next < 0 || next >= total) return;
+  animating = true;
+
+  const curSlide  = slides[current];
+  const nextSlide = slides[next];
+
+  if (dir > 0) {
+    nextSlide.style.transform = 'translateX(60px)';
+    nextSlide.style.opacity   = '0';
+    nextSlide.classList.add('active');
+    requestAnimationFrame(() => {
+      nextSlide.style.transform = '';
+      nextSlide.style.opacity   = '';
+      curSlide.style.transform  = 'translateX(-60px)';
+      curSlide.style.opacity    = '0';
+    });
+  } else {
+    nextSlide.style.transform = 'translateX(-60px)';
+    nextSlide.style.opacity   = '0';
+    nextSlide.classList.add('active');
+    requestAnimationFrame(() => {
+      nextSlide.style.transform = '';
+      nextSlide.style.opacity   = '';
+      curSlide.style.transform  = 'translateX(60px)';
+      curSlide.style.opacity    = '0';
+    });
+  }
+
+  setTimeout(() => {
+    curSlide.classList.remove('active');
+    curSlide.style.transform = '';
+    curSlide.style.opacity   = '';
+    current = next;
+    updateUI();
+    animating = false;
+  }, 460);
+}
+
+function updateUI() {
+  document.getElementById('slide-counter').textContent = `${current + 1} / ${total}`;
+  document.getElementById('btn-prev').disabled = current === 0;
+  document.getElementById('btn-next').disabled = current === total - 1;
+  document.getElementById('progress').style.width = `${((current + 1) / total) * 100}%`;
+}
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === ' ') { e.preventDefault(); navigate(1); }
+  if (e.key === 'ArrowLeft'  || e.key === 'ArrowUp')                    { e.preventDefault(); navigate(-1); }
+});
+
+// Touch swipe
+let touchStartX = 0;
+document.addEventListener('touchstart', e => { touchStartX = e.touches[0].clientX; });
+document.addEventListener('touchend',   e => {
+  const dx = e.changedTouches[0].clientX - touchStartX;
+  if (Math.abs(dx) > 50) navigate(dx < 0 ? 1 : -1);
+});
+
+// ── INIT ──────────────────────────────────────────────────────────────────────
+renderAgenda();
+renderMCETable();
+renderWaterfall();
+renderCaps();
+renderStack();
+renderTime();
+renderROI();
+renderSummary();
+updateUI();
+</script>
+</body>
+</html>
